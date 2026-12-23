@@ -6,6 +6,7 @@ from telegram import ReplyKeyboardRemove, Update
 from telegram.error import BadRequest, Forbidden, TelegramError
 from telegram.ext import ContextTypes
 
+from .config import ALERT_MAX_AGE
 from .keyboards import CATEGORIES, alerts_menu, items_menu, main_menu, price_menu
 from .price_module import PriceError, format_price, to_number
 
@@ -102,9 +103,6 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text("فقط یک عدد مثبت بفرستید.")
         return
     store, chat_id = context.bot_data["alerts"], update.effective_chat.id
-    if len(store.list(chat_id)) >= MAX_ALERTS:
-        await update.message.reply_text(f"حداکثر {MAX_ALERTS} هشدار مجاز است.", reply_markup=main_menu())
-        return
     try:
         item = await context.bot_data["prices"].find(*pending)
     except PriceError:
@@ -113,7 +111,9 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text(UNAVAILABLE)
         return
     above = target > item["price"]
-    store.add(chat_id, item["name"], target, above)
+    if not store.add(chat_id, item["name"], target, above, MAX_ALERTS):
+        await update.message.reply_text(f"حداکثر {MAX_ALERTS} هشدار مجاز است.", reply_markup=main_menu())
+        return
     context.user_data.pop("pending")
     direction = "بالاتر" if above else "پایین‌تر"
     await update.message.reply_text(
@@ -127,10 +127,7 @@ async def refresh_prices(context: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def check_alerts(context: ContextTypes.DEFAULT_TYPE) -> None:
     store, prices = context.bot_data["alerts"], context.bot_data["prices"]
-    try:
-        data = await prices.data()
-    except PriceError:
-        return
+    data = prices.fresh(ALERT_MAX_AGE)
 
     async def notify(alert_id: int, chat_id: int, text: str) -> None:
         try:

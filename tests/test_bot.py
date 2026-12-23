@@ -60,3 +60,14 @@ def test_alert_flow(tmp_path):
     context.bot.send_message.assert_awaited_once()
     assert query.answer.await_args.args[0]  # the toast has text
     assert store.list() == []
+
+
+def test_alert_limit_and_stale_data(tmp_path):
+    store, prices = AlertStore(str(tmp_path / "a.db")), client()
+    assert store.add(1, "دلار", 90, True, limit=1)
+    assert not store.add(1, "دلار", 95, True, limit=1)
+    asyncio.run(prices.data())
+    prices.cache = {k: (t - 1000, d) for k, (t, d) in prices.cache.items()}
+    context = SimpleNamespace(bot=AsyncMock(), bot_data={"alerts": store, "prices": prices})
+    asyncio.run(check_alerts(context))
+    context.bot.send_message.assert_not_awaited()

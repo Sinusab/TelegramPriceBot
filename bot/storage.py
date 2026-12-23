@@ -22,11 +22,13 @@ class AlertStore:
             cursor = db.execute(sql, args)
             return cursor.fetchall(), cursor.rowcount
 
-    def add(self, chat_id: int, name: str, target: float, above: bool) -> None:
-        self._run(
-            "INSERT INTO alerts (chat_id, name, target, above) VALUES (?, ?, ?, ?)",
-            (chat_id, name, target, int(above)),
-        )
+    def add(self, chat_id: int, name: str, target: float, above: bool, limit: int) -> bool:
+        """Insert unless the chat is at its limit; one statement, so it cannot race."""
+        return self._run(
+            "INSERT INTO alerts (chat_id, name, target, above) SELECT ?, ?, ?, ?"
+            " WHERE (SELECT COUNT(*) FROM alerts WHERE chat_id = ?) < ?",
+            (chat_id, name, target, int(above), chat_id, limit),
+        )[1] > 0
 
     def list(self, chat_id: int | None = None) -> list[tuple]:
         sql = "SELECT id, chat_id, name, target, above FROM alerts"

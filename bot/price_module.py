@@ -111,6 +111,7 @@ class PriceClient:
             response.raise_for_status()
             self.history = {s["key"]: s["days"] for s in response.json()["series"]}
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+            self._history_at -= 3300  # retry in 5 minutes, not in an hour
             logger.warning("history failed: %s", type(error).__name__)
 
     async def _update(self, source: str) -> None:
@@ -136,13 +137,17 @@ class PriceClient:
         self._last_try = time.monotonic()
         await asyncio.gather(*(self._update(source) for source in self.sources))
 
-    def _merged(self) -> dict:
+    def _merged(self, max_age: float = MAX_AGE) -> dict:
         now, merged = time.monotonic(), {}
         for source in self.sources:  # later sources override earlier ones
             updated, data = self.cache.get(source, (float("-inf"), {}))
-            if now - updated <= MAX_AGE:
+            if now - updated <= max_age:
                 merged.update(data)
         return merged
+
+    def fresh(self, max_age: float) -> dict:
+        """Cached prices no older than max_age seconds (may be empty)."""
+        return self._merged(max_age)
 
     async def data(self) -> dict:
         """Return cached prices at once; fetch only when there is nothing to show."""
