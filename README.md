@@ -6,6 +6,7 @@ An async Telegram bot (Persian UI) for currency, gold and cryptocurrency prices 
 
 ## Features
 - Inline-button interface
+- Currency, gold, coin and crypto prices; crypto also shown in USDT
 - Two sources, refreshed in the background every 60 seconds; one can fail without stopping the other
 - Price alerts in indexed SQLite; alerts of users who blocked the bot are removed
 - Telegram rate limiting, click flood protection and optional webhook mode
@@ -18,6 +19,8 @@ An async Telegram bot (Persian UI) for currency, gold and cryptocurrency prices 
 | `/start` | Browse prices |
 | `/alerts` | List my alerts |
 
+To create an alert, open an item, tap **🔔 هشدار** and send the target price in toman.
+
 ## Architecture
 ```mermaid
 flowchart LR
@@ -28,6 +31,7 @@ flowchart LR
 ```
 
 ## Run
+Requires Python 3.10+ and a bot token from [@BotFather](https://t.me/BotFather).
 ```bash
 cp .env.example .env   # add your bot token
 pip install -r requirements.txt
@@ -49,6 +53,9 @@ ruff check . && pytest
 - PostgreSQL and Redis for running several instances
 - Price history and charts
 - Load testing and monitoring
+
+## Disclaimer
+Prices come from third-party sources and may be delayed or inaccurate. Not financial advice.
 
 ## License
 MIT
