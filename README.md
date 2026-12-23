@@ -1,16 +1,21 @@
 # Telegram Price Bot
 
-!\[CI](https://github.com/Sinusab/TelegramPriceBot/actions/workflows/ci.yml/badge.svg)
+<p align="center">
+  <a href="https://github.com/Sinusab/TelegramPriceBot/actions/workflows/ci.yml">
+    <img src="https://github.com/Sinusab/TelegramPriceBot/actions/workflows/ci.yml/badge.svg" alt="CI Status">
+  </a>
+</p>
 
-An async Telegram bot (Persian UI) for currency, gold and cryptocurrency prices in toman from [Nerkhsanj](https://nerkh.jahankhahan.shop/) and [Nobitex](https://nobitex.ir), with price alerts.
+An asynchronous Telegram bot with a Persian interface for tracking currency, gold, coin, and cryptocurrency prices in Iranian toman.
 
+Price data is collected from [Nerkhsanj](https://nerkh.jahankhahan.shop/) and [Nobitex](https://nobitex.ir), with configurable price alerts.
 
-
-<p align="center"><img src="docs/demo.gif" alt="Bot demo" width="360"></p>
-
-
+<p align="center">
+  <img src="./docs/demo.gif" alt="Telegram Price Bot Demo" width="360">
+</p>
 
 ## Features
+
 
 * Inline-button interface
 * Currency, gold, coin and crypto prices; crypto also shown in USDT
