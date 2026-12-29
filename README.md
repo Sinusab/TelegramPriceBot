@@ -1,4 +1,4 @@
-# Telegram Price Bot
+# MarketPulse IR
 
 <p align="center">
   <a href="https://github.com/Sinusab/TelegramPriceBot/actions/workflows/ci.yml">
@@ -8,17 +8,23 @@
 
 An asynchronous Telegram bot with a Persian interface for tracking currency, gold, coin, and cryptocurrency prices in Iranian toman.
 
-Price data is collected from [Nerkhsanj](https://nerkh.jahankhahan.shop/) and [Nobitex](https://nobitex.ir), with configurable price alerts.
+Price data is collected from [Nerkhsanj](https://nerkh.jahankhahan.shop/) and [Nobitex](https://nobitex.ir), with price charts and configurable price alerts.
+
+## Demo
+
+https://github.com/user-attachments/assets/bfd346b8-d4ca-460e-a5dd-78ffab93a0d2
+
+### Live bot
 
 <p align="center">
-  <img src="./docs/demo.gif" alt="Telegram Price Bot Demo" width="360">
+  <img src="./docs/demo.gif" alt="MarketPulse IR running in Telegram" width="360">
 </p>
 
 ## Features
 
-
 * Inline-button interface
 * Currency, gold, coin and crypto prices; crypto also shown in USDT
+* Price charts with a toman/USDT toggle
 * Two sources, refreshed in the background every 60 seconds; one can fail without stopping the other
 * Price alerts in indexed SQLite; alerts of users who blocked the bot are removed
 * Telegram rate limiting, click flood protection and optional webhook mode
@@ -27,10 +33,11 @@ Price data is collected from [Nerkhsanj](https://nerkh.jahankhahan.shop/) and [N
 
 ## Commands
 
-|Command|Description|
-|-|-|
-|`/start`|Browse prices|
-|`/alerts`|List my alerts|
+| Command   | Description    |
+| --------- | -------------- |
+| `/start`  | Browse prices  |
+| `/alerts` | List my alerts |
+| `/help`   | Show help      |
 
 To create an alert, open an item, tap **🔔 هشدار** and send the target price in toman.
 
@@ -38,10 +45,10 @@ To create an alert, open an item, tap **🔔 هشدار** and send the target pr
 
 ```mermaid
 flowchart LR
-  U\[Telegram user] <--> H\[handlers]
-  H --> P\[PriceClient + cache] --> A\[Nerkhsanj + Nobitex]
-  H <--> D\[(SQLite)]
-  J\[JobQueue] --> H
+  U[Telegram user] <--> H[handlers]
+  H --> P[PriceClient + cache] --> A[Nerkhsanj + Nobitex]
+  H <--> D[(SQLite)]
+  J[JobQueue] --> H
 ```
 
 ## Run
@@ -57,21 +64,20 @@ python -m bot.main
 Docker:
 
 ```bash
-docker build -t price-bot .
-docker run -d --env-file .env -v price-data:/app/data price-bot
+docker build -t marketpulse-ir .
+docker run -d --env-file .env -v price-data:/app/data marketpulse-ir
 ```
 
 ## Development
 
 ```bash
 pip install -r requirements-dev.txt
-ruff check . \&\& pytest
+ruff check . && pytest
 ```
 
 ## Roadmap
 
 * PostgreSQL and Redis for running several instances
-* Price history and charts
 * Load testing and monitoring
 
 ## Disclaimer
@@ -81,4 +87,3 @@ Prices come from third-party sources and may be delayed or inaccurate. Not finan
 ## License
 
 MIT
-
