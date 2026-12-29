@@ -12,7 +12,7 @@ Price data is collected from [Nerkhsanj](https://nerkh.jahankhahan.shop/) and [N
 
 ## Demo
 
-https://github.com/user-attachments/assets/bfd346b8-d4ca-460e-a5dd-78ffab93a0d2
+https://github.com/user-attachments/assets/eab28796-5913-4f67-9422-2f7d31bf1558
 
 ### Live bot
 
